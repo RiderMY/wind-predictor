@@ -7,42 +7,47 @@ from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import r2_score
 
-# Get wind data file
-wind_data_file = input('Enter the historical wind data file (.csv): ')
+DATA_DIR = 'data'
+os.makedirs(DATA_DIR, exist_ok=True)
 
-while (os.path.splitext(wind_data_file)[1].lower() != '.csv'):
-    print(f'ERROR: {wind_data_file} is not a CSV file!')
-    wind_data_file = input('Enter the historical wind data file (.csv): ')
+# Get wind data file
+wind_data_filename = input('Enter the historical wind data filename (.csv): ')
+
+while (os.path.splitext(wind_data_filename)[1].lower() != '.csv'):
+    print(f'ERROR: {wind_data_filename} is not a CSV file!')
+    wind_data_filename = input('Enter the historical wind data file (.csv): ')
 
 # Create or update wind data
-def update_wind_data(wind_data_file):
+def update_wind_data(wind_data_path):
     latitude = input('Latitude: ')
     longitude = input('Longitude: ')
     start_date = input('Start Date (YYYY-MM-DD): ')
     end_date = input('End Date (YYYY-MM-DD): ')
     result = subprocess.run(
-        ['bash', './scraper.sh', latitude, longitude, start_date, end_date, wind_data_file],
+        ['bash', './scraper.sh', latitude, longitude, start_date, end_date, wind_data_path],
         capture_output=True,
         text=True,
         check=True
     )
     print(result.stdout)
 
-if not os.path.isfile(wind_data_file):
-    create_new = input(f'File {wind_data_file} does not exist. Create a new one? (Y/n) ')
+wind_data_path = os.path.join(DATA_DIR, os.path.basename(wind_data_filename))
+
+if not os.path.isfile(wind_data_path):
+    create_new = input(f'File {wind_data_filename} does not exist. Create a new one? (Y/n) ')
     if create_new.lower() != 'n':
-        update_wind_data(wind_data_file)
+        update_wind_data(wind_data_path)
     else:
         sys.exit()
 else:
-    update = input(f'Update {wind_data_file}? (y/N) ')
+    update = input(f'Update {wind_data_filename}? (y/N) ')
     if update.lower() == 'y':
-        update_wind_data(wind_data_file)
+        update_wind_data(wind_data_path)
 print()
 
 # Load CSV file with pandas
 print('Creating linear regression model...')
-df = pd.read_csv(wind_data_file)
+df = pd.read_csv(wind_data_path)
 
 # Parse date into year, day_of_year, and hour
 df['time'] = pd.to_datetime(df['time'], format='%Y-%m-%dT%H:%M')
