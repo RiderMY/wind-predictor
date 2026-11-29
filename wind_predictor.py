@@ -93,8 +93,8 @@ print(f'    Wind Gusts:       {r2_scores[3]}')
 print()
 
 # Getting input variables for predictions
-pred_start_datetime_input = input('Enter the date and time to start predictions (YYYY-MM-DDTHH): ')
-pred_start_datetime = pd.to_datetime(pred_start_datetime_input, format='%Y-%m-%dT%H')
+pred_start_datetime_input = input('Enter the date and time to start predictions (YYYY-MM-DD HH): ')
+pred_start_datetime = pd.to_datetime(pred_start_datetime_input, format='%Y-%m-%d %H')
 pred_datetimes = pd.date_range(start=pred_start_datetime, periods=5, freq='h')
 
 new = pd.DataFrame()
@@ -110,10 +110,10 @@ new_X = new[['year', 'day_of_year_sin', 'day_of_year_cos', 'hour_sin', 'hour_cos
 new_Y = pd.DataFrame(model.predict(new_X), columns=['wind_direction_x', 'wind_direction_y', 'wind_speed', 'wind_gusts'])
 
 # Fix data
-new_Y['time'] = new['hour'].astype(str) + ':00'
-new_Y['wind_direction'] = (np.degrees(np.arctan2(new_Y['wind_direction_y'], new_Y['wind_direction_x'])) % 360).astype(int)
-new_Y['wind_speed'] = new_Y['wind_speed'].round(1)
-new_Y['wind_gusts'] = new_Y['wind_gusts'].round(1)
+new_Y['Time'] = pred_datetimes.strftime('%H:00')
+new_Y['Wind dir. (°)'] = (np.degrees(np.arctan2(new_Y['wind_direction_y'], new_Y['wind_direction_x'])) % 360).astype(int)
+new_Y['Wind (kt)'] = new_Y['wind_speed'].round(1)
+new_Y['Wind gusts (kt)'] = new_Y['wind_gusts'].round(1)
 
 # Print out data
-print(new_Y[['time', 'wind_direction', 'wind_speed', 'wind_gusts']])
+print(new_Y[['Time', 'Wind dir. (°)', 'Wind (kt)', 'Wind gusts (kt)']].to_string(index=False))
